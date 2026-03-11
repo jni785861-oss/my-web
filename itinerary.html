@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAP MONTH 2026 | 我们的浪漫之旅</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                    },
+                    colors: {
+                        'sand': '#F5F5F0',
+                        'stone': '#2C2C2C',
+                        'pink': '#FF69B4',
+                        'sky': '#87CEEB',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F9F7;
+            color: #2C2C2C;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .timeline-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card {
+            position: absolute;
+            width: 90%;
+            max-width: 950px;
+            height: 85vh;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 30px 100px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.7s cubic-bezier(0.77, 0, 0.175, 1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .card.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0) scale(1);
+        }
+
+        .card.prev {
+            transform: translateX(-115%) scale(0.82);
+            opacity: 0.45;
+        }
+
+        .card.next {
+            transform: translateX(115%) scale(0.82);
+            opacity: 0.45;
+        }
+
+        .card-image {
+            height: 50%;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .card-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%);
+        }
+
+        .card-content {
+            height: 50%;
+            padding: 2rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .nav-arrow:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+        }
+
+        .nav-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-arrow.prev {
+            left: 24px;
+        }
+
+        .nav-arrow.next {
+            right: 24px;
+        }
+
+        .progress-dots {
+            position: fixed;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 14px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.18);
+            cursor: pointer;
+            transition: all 0.35s ease;
+        }
+
+        .dot.active {
+            background: #2C2C2C;
+            transform: scale(1.3);
+        }
+
+        .dot:hover {
+            background: rgba(0,0,0,0.4);
+        }
+
+        .guide-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: #2C2C2C;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .guide-btn:hover {
+            background: #444;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 640px) {
+            .card-content {
+                padding: 1.5rem;
+            }
+            .nav-arrow {
+                width: 52px;
+                height: 52px;
+            }
+        }
+
+        .page-transition {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased page-transition">
+
+    <nav class="fixed w-full z-50 top-0 left-0 p-4 md:p-6 flex justify-between items-center bg-[#F9F9F7]/95 backdrop-blur-sm border-b border-gray-200/50">
+        <a href="javascript:void(0)" onclick="smoothNavigate('index.html')" class="text-xs tracking-[0.25em] uppercase font-bold hover:text-gray-500 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Home
+        </a>
+        <div class="border border-stone/30 px-3 py-1 text-[9px] tracking-[0.25em] font-serif flex items-center gap-2">
+            <span>XPH</span><span class="w-px h-2 bg-stone/50"></span><span>WJD</span>
+        </div>
+    </nav>
+
+    <button class="nav-arrow prev" id="prevBtn" onclick="prevCard()">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+    </button>
+
+    <button class="nav-arrow next" id="nextBtn" onclick="nextCard()">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7m0 0l-7 7m7-7H3"></path>
+        </svg>
+    </button>
+
+    <div class="timeline-container" id="timelineContainer">
+        
+        <!-- Card 1: 香港 -->
+        <div class="card active" data-index="0">
+            <div class="card-image" style="background-image: url('images/hk_neon.jpg');">
+                <div class="absolute bottom-8 left-8 text-white z-10">
+                    <p class="text-[10px] tracking-[0.35em] uppercase mb-2 opacity-85">Chapter 01</p>
+                    <h2 class="font-serif text-3xl md:text-4xl italic mb-2">Hong Kong</h2>
+                    <p class="text-sm font-light opacity-90">霓虹灯下的城市漫游</p>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3 class="font-serif text-2xl italic mb-4">香港的日与夜</h3>
+                <p class="text-gray-600 leading-relaxed mb-4 text-sm">
+                    在维多利亚港边看万家灯火，在半山扶梯间感受城市的脉搏，
+                    在茶餐厅里品尝地道的港式风味。
+                </p>
+                <button class="guide-btn" onclick="smoothNavigate('guide.html?city=hongkong')">
+                    查看详细攻略
+                </button>
+            </div>
+        </div>
+
+        <!-- Card 2: 澳门 -->
+        <div class="card" data-index="1">
+            <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=1600&auto=format&fit=crop');">
+                <div class="absolute bottom-8 left-8 text-white z-10">
+                    <p class="text-[10px] tracking-[0.35em] uppercase mb-2 opacity-85">Chapter 02</p>
+                    <h2 class="font-serif text-3xl md:text-4xl italic mb-2">Macau</h2>
+                    <p class="text-sm font-light opacity-90">金色迷梦与葡式风情</p>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3 class="font-serif text-2xl italic mb-4">澳门的东西交融</h3>
+                <p class="text-gray-600 leading-relaxed mb-4 text-sm">
+                    在大三巴牌坊前感受历史的厚重，在威尼斯人的运河边假装在欧洲，
+                    一起品尝最正宗的葡式蛋挞。
+                </p>
+                <button class="guide-btn" onclick="smoothNavigate('guide.html?city=macau')">
+                    查看详细攻略
+                </button>
+            </div>
+        </div>
+
+        <!-- Card 3: 三亚 -->
+        <div class="card" data-index="2">
+            <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1540206351-d6465b3ac5c1?q=80&w=1600&auto=format&fit=crop');">
+                <div class="absolute bottom-8 left-8 text-white z-10">
+                    <p class="text-[10px] tracking-[0.35em] uppercase mb-2 opacity-85">Chapter 03</p>
+                    <h2 class="font-serif text-3xl md:text-4xl italic mb-2">Sanya</h2>
+                    <p class="text-sm font-light opacity-90">蔚蓝色的治愈时光</p>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3 class="font-serif text-2xl italic mb-4">三亚的海边时光</h3>
+                <p class="text-gray-600 leading-relaxed mb-4 text-sm">
+                    在蜈支洲岛的白沙滩上漫步，在亚龙湾的椰林里乘凉，
+                    让海风带走所有的疲惫。
+                </p>
+                <button class="guide-btn" onclick="smoothNavigate('guide.html?city=sanya')">
+                    查看详细攻略
+                </button>
+            </div>
+        </div>
+
+        <!-- Card 4: 总结与预算 -->
+        <div class="card" data-index="3">
+            <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1600&auto=format&fit=crop');">
+                <div class="absolute bottom-8 left-8 text-white z-10">
+                    <p class="text-[10px] tracking-[0.35em] uppercase mb-2 opacity-85">Chapter 04</p>
+                    <h2 class="font-serif text-3xl md:text-4xl italic mb-2">The Plan</h2>
+                    <p class="text-sm font-light opacity-90">预算与行程总结</p>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3 class="font-serif text-2xl italic mb-4">完整预算规划</h3>
+                <p class="text-gray-600 leading-relaxed mb-4 text-sm">
+                    合理规划每一笔开支，在享受旅行的同时也不会让钱包感到压力，
+                    让这段旅程既美好又实惠。
+                </p>
+                <button class="guide-btn" onclick="smoothNavigate('guide.html?city=summary')">
+                    查看完整预算
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="progress-dots" id="progressDots">
+        <div class="dot active" data-index="0" onclick="goToCard(0)"></div>
+        <div class="dot" data-index="1" onclick="goToCard(1)"></div>
+        <div class="dot" data-index="2" onclick="goToCard(2)"></div>
+        <div class="dot" data-index="3" onclick="goToCard(3)"></div>
+    </div>
+
+    <script>
+        function smoothNavigate(url) {
+            document.body.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            document.body.style.opacity = '0';
+            document.body.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                window.location.href = url;
+            }, 500);
+        }
+
+        let currentIndex = 0;
+        const totalCards = 4;
+        const cards = document.querySelectorAll('.card');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateCards() {
+            cards.forEach((card, index) => {
+                card.classList.remove('active', 'prev', 'next');
+                if (index === currentIndex) {
+                    card.classList.add('active');
+                } else if (index === currentIndex - 1) {
+                    card.classList.add('prev');
+                } else if (index === currentIndex + 1) {
+                    card.classList.add('next');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentIndex);
+            });
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === totalCards - 1;
+        }
+
+        function nextCard() {
+            if (currentIndex < totalCards - 1) {
+                currentIndex++;
+                updateCards();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCards();
+            }
+        }
+
+        function goToCard(index) {
+            currentIndex = index;
+            updateCards();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextCard();
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevCard();
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextCard();
+                else prevCard();
+            }
+        }
+
+        updateCards();
+    </script>
+</body>
+</html>
